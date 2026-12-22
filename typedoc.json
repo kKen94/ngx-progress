@@ -1,0 +1,20 @@
+{
+  // The API reference of the package, from the TSDoc comments of what its two entries export, into docs/, which git
+  // ignores. CI runs it as a check of the comments: any warning, such as an export or a member without a comment, a
+  // link to a name that does not exist or a public type that uses a type the package does not export, fails the run.
+  "entryPoints": ["projects/lib/src/index.ts", "projects/lib/element/src/index.ts"],
+  "tsconfig": "projects/lib/tsconfig.lib.json",
+  "out": "docs",
+  "treatWarningsAsErrors": true,
+  // The protected members are for the templates and the host bindings, and nothing of the page reaches them.
+  "excludeProtected": true,
+  // They keep the directive, the service and the attributes in step with the web component, whose types describe what
+  // they have: a page has no use for them.
+  "intentionallyNotExported": ["KebabCase", "NgxProgressInputs", "ProgressActions", "ProgressSignals"],
+  "validation": {
+    "notExported": true,
+    "notDocumented": true,
+    "invalidLink": true,
+    "rewrittenLink": true
+  }
+}

@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 232" width="640" height="232" role="img" aria-labelledby="title">
+  <title id="title">A table of users under a progress bar, a spinner and an overlay, until its rows arrive</title>
+  <style>
+    :root { --page: #ffffff; --ink: #1c2024; --mute: #6b7280; --line: #dfe3e8; --brand: #0984e3; }
+    @media (prefers-color-scheme: dark) {
+      :root { --page: #161b22; --ink: #e6edf3; --mute: #9aa4af; --line: #30363d; --brand: #3b9eff; }
+    }
+    text { fill: var(--ink); font: 15px system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+    .title { font-size: 17px; font-weight: 600; }
+    .head { fill: var(--mute); font-size: 13px; font-weight: 600; }
+    .page, .overlay { fill: var(--page); }
+    .line { stroke: var(--line); }
+    .border { fill: none; stroke: var(--line); stroke-width: 1.5; }
+    .bar { fill: var(--brand); transform-origin: 0 0; animation: run 6s linear infinite; }
+    .overlay { opacity: 0; animation: cover 6s linear infinite; }
+    .busy { opacity: 0; animation: wait 6s linear infinite; }
+    .spinner { fill: none; stroke: var(--brand); stroke-width: 3; stroke-linecap: round; }
+    .turn { transform-box: fill-box; transform-origin: center; animation: turn 0.9s linear infinite; }
+    @keyframes run {
+      0% { transform: scaleX(0); opacity: 1; }
+      8% { transform: scaleX(0.26); }
+      20% { transform: scaleX(0.5); }
+      36% { transform: scaleX(0.67); }
+      54% { transform: scaleX(0.76); }
+      58%, 60% { transform: scaleX(1); opacity: 1; }
+      61%, 100% { transform: scaleX(1); opacity: 0; }
+    }
+    @keyframes cover { 0%, 59% { opacity: 0.65; } 61%, 97% { opacity: 0; } 100% { opacity: 0.65; } }
+    @keyframes wait { 0%, 59% { opacity: 1; } 60%, 99% { opacity: 0; } 100% { opacity: 1; } }
+    @keyframes turn { to { transform: rotate(1turn); } }
+    @media (prefers-reduced-motion: reduce) {
+      .bar { animation: none; transform: scaleX(0.6); }
+      .overlay { animation: none; opacity: 0.65; }
+      .busy { animation: none; opacity: 1; }
+      .turn { animation: none; }
+    }
+  </style>
+  <clipPath id="card"><rect x="1" y="1" width="638" height="230" rx="12" /></clipPath>
+  <g clip-path="url(#card)">
+    <rect class="page" width="640" height="232" />
+    <text class="title" x="320" y="40" text-anchor="middle">Users</text>
+    <text class="head" x="56" y="76">Name</text>
+    <text class="head" x="360" y="76">City</text>
+    <path class="line" d="M0 90.5h640M0 136.5h640M0 182.5h640" />
+    <text x="56" y="119">Ada Lovelace</text>
+    <text x="360" y="119">London</text>
+    <text x="56" y="165">Grace Hopper</text>
+    <text x="360" y="165">New York</text>
+    <text x="56" y="211">Alan Turing</text>
+    <text x="360" y="211">Wilmslow</text>
+    <rect class="overlay" width="640" height="232" />
+    <rect class="bar" width="640" height="5" />
+    <g class="busy">
+      <g class="turn">
+        <circle cx="28" cy="32" r="11" fill="none" />
+        <path class="spinner" d="M20.2 39.8A11 11 0 0 1 35.8 24.2" />
+      </g>
+    </g>
+  </g>
+  <rect class="border" x="1" y="1" width="638" height="230" rx="12" />
+</svg>
