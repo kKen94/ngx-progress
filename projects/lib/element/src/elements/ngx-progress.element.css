@@ -1,0 +1,140 @@
+/*
+ * The style of <ngx-progress>. What it takes from the options and from the code comes as custom properties of the root.
+ * The parts that a page may style from outside, with ngx-progress::part(…), take their values from rules rather than from
+ * inline styles, which would win.
+ */
+
+:host {
+  display: block;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.overlay {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  background: #fff;
+  opacity: var(--overlay-value);
+}
+
+.anchor {
+  position: relative;
+}
+
+.progress {
+  position: absolute;
+  z-index: 10002;
+  inset-block-start: 0;
+  inset-inline: 0;
+  pointer-events: none;
+}
+
+.track {
+  position: relative;
+  block-size: var(--bar-height);
+  overflow: hidden;
+}
+
+/* The bar runs by a transform, which no writing direction turns around: its track does. */
+.track:dir(rtl) {
+  transform: scaleX(-1);
+}
+
+/*
+ * A transform, because browsers animate it even while the page is busy loading. The bar fills up in the time that it has
+ * left before it hides.
+ */
+.bar {
+  block-size: 100%;
+  background: var(--color);
+  transform: translateX(calc((var(--value, 0) - 100) * 1%));
+  transition: transform var(--closing-time) linear;
+}
+
+.bar.rewound {
+  transition: none;
+}
+
+.indeterminate .bar {
+  block-size: 0;
+  transform: none;
+}
+
+.indeterminate .bar::before,
+.indeterminate .bar::after {
+  position: absolute;
+  inset: 0;
+  background: inherit;
+  content: '';
+  transform: translateX(-100%);
+  transform-origin: 0 0;
+  animation: run 2.1s cubic-bezier(0.65, 0.815, 0.735, 0.395) infinite;
+}
+
+.indeterminate .bar::after {
+  animation: run-after 2.1s cubic-bezier(0.165, 0.84, 0.44, 1) 1.15s infinite;
+}
+
+.spinner {
+  inline-size: var(--spinner-diameter);
+  block-size: var(--spinner-diameter);
+  margin: 5px;
+  border: 2px solid transparent;
+  border-block-start-color: var(--color);
+  border-inline-start-color: var(--color);
+  border-radius: 50%;
+  animation: spin var(--spinner-turn) linear infinite;
+}
+
+@keyframes run {
+  0% {
+    transform: translateX(-35%) scaleX(0.35);
+  }
+
+  60%,
+  100% {
+    transform: translateX(100%) scaleX(0.9);
+  }
+}
+
+@keyframes run-after {
+  0% {
+    transform: translateX(-200%) scaleX(2);
+  }
+
+  60%,
+  100% {
+    transform: translateX(107%) scaleX(0.01);
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+/* High contrast themes draw transparent borders too, which would close the arc of the spinner into a ring. */
+@media (forced-colors: active) {
+  .progress {
+    --color: Highlight;
+
+    forced-color-adjust: none;
+  }
+}
+
+/* The bar stays still between one value and the next, and what shows that work goes on slows down. */
+@media (prefers-reduced-motion: reduce) {
+  .bar {
+    transition: none;
+  }
+
+  .spinner,
+  .indeterminate .bar::before,
+  .indeterminate .bar::after {
+    animation-duration: 6s;
+  }
+}

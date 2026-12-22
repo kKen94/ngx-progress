@@ -1,0 +1,5 @@
+{
+  "type": "module",
+  "module": "../fesm2022/kken94-ngx-progress-element.mjs",
+  "types": "../types/kken94-ngx-progress-element.d.ts"
+}
