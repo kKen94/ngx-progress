@@ -1,0 +1,23 @@
+{
+  // Knip finds the files, exports and dependencies that nothing uses. It reads the entries from the configuration files
+  // of the tools and from the commands of the scripts and of the GitHub Actions files. Here are the others.
+  "entry": [
+    // The two entries of the package.
+    "projects/lib/src/index.ts",
+    "projects/lib/element/src/index.ts",
+    // What the style sheet of the web component gives, which TypeScript finds by the name of the sheet.
+    "projects/lib/element/src/**/*.d.css.ts",
+    // The script of the plain page of the demo.
+    "projects/demo/public/*.js",
+    // The checks of the public types, which the typecheck script compiles with `tsc -p test/types`, and the smoke test
+    // that scripts/create-consumer.mjs copies into the project that it writes.
+    "test/types/*.{ts,tsx}",
+    "test/consumer/smoke.ts",
+  ],
+  "ignoreUnresolved": [
+    // The module of the web component, which the build of the demo copies next to that script.
+    "./kken94-ngx-progress-element.mjs",
+  ],
+  // A line above that no longer applies fails the check.
+  "treatConfigHintsAsErrors": true,
+}

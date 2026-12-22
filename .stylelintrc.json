@@ -1,14 +1,10 @@
 {
-  "plugins": ["stylelint-scss", "stylelint-order"],
-  "extends": [
-    "stylelint-config-standard-scss",
-    "stylelint-config-prettier"
-  ],
+  "extends": ["stylelint-config-standard-scss"],
   "rules": {
-    "scss/at-rule-no-unknown": [
-      true,
+    "selector-class-pattern": [
+      "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
       {
-        "ignoreAtRules": ["tailwind"]
+        "message": "Class names are kebab-case, like .side-panel"
       }
     ]
   }

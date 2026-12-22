@@ -1,3 +1,0 @@
-'projects/**/src/**/\.{ts,js,html}':
-  - yarn run fix:eslint
-  - yarn run lint:code
