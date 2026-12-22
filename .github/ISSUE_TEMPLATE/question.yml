@@ -1,0 +1,27 @@
+name: Question
+description: How to do something with ngx-progress.
+labels: ['question']
+body:
+  - type: markdown
+    attributes:
+      value: |
+        The [README](https://github.com/kKen94/ngx-progress#readme) has every option and function, with examples, and the [demo](https://kken94.github.io/ngx-progress/) writes the code of the options you try.
+  - type: textarea
+    id: question
+    attributes:
+      label: Question
+      description: What you are trying to do, and what you tried.
+    validations:
+      required: true
+  - type: textarea
+    id: code
+    attributes:
+      label: Code
+      description: The tag, its options and what starts the progress, if they help.
+      render: ts
+  - type: input
+    id: version
+    attributes:
+      label: '@kken94/ngx-progress version'
+      description: The installed version, from `npm ls @kken94/ngx-progress` or your lockfile.
+      placeholder: 3.0.0

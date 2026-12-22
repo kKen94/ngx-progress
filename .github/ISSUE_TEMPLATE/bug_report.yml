@@ -1,0 +1,55 @@
+name: Bug report
+description: Something does not work as the documentation says.
+labels: ['bug']
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please search the [open and closed issues](https://github.com/kKen94/ngx-progress/issues?q=is%3Aissue) first.
+        Report security vulnerabilities privately, as described in [SECURITY.md](https://github.com/kKen94/ngx-progress/blob/master/SECURITY.md).
+  - type: input
+    id: version
+    attributes:
+      label: '@kken94/ngx-progress version'
+      description: The installed version, from `npm ls @kken94/ngx-progress` or your lockfile.
+      placeholder: 3.0.0
+    validations:
+      required: true
+  - type: dropdown
+    id: entry
+    attributes:
+      label: What you import
+      options:
+        - '@kken94/ngx-progress (Angular)'
+        - '@kken94/ngx-progress/element (web component)'
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: The browser, and the framework with its version. For a problem with the types, the version of TypeScript and the `moduleResolution` of your tsconfig.
+      placeholder: Safari 26, Angular 22.3.4, TypeScript 6.0.3, moduleResolution bundler
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Minimal reproduction
+      description: The smallest code that shows the problem, with the tag, its options, and what starts the progress. A link to a repository also works.
+      render: ts
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+      description: What happens instead, with the full error message if there is one. A picture or a recording helps when it is about how the bar looks.
+    validations:
+      required: true
