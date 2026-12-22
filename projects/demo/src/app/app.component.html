@@ -1,103 +1,89 @@
-<div class="full-height" fxLayout="row">
-  <a href="https://github.com/kKen94/ngx-progress">
-    <img class="github-mark" [src]="env.production ? 'assets/github-mark.png' : '../assets/github-mark.png'" alt="github">
-  </a>
-  <aside class="sidebar full-height full-width animated slideInLeft" style="animation-duration: 100ms;" fxLayout="column" fxFlex="30" fxFlex.lg="40" fxFlex.md="50" fxFlex.sm="150" fxFlex.xs="150">
-    <nav class="nav">
-      <ul>
-        <li>
-          <span>enabled</span>
-          <mat-slide-toggle [ngModel]="progress.isEnable" (toggleChange)="progress.isEnable ? progress.disable() : progress.enable()"></mat-slide-toggle>
-        </li>
-        <li>
-          <span>show overlay</span>
-          <mat-slide-toggle [(ngModel)]="overlay"></mat-slide-toggle>
-        </li>
-        <li>
-          <span>overlay value</span>
-          <mat-form-field>
-            <label>
-              <input matInput class="input" type="number" max="1" min="0" step="0.1" [(ngModel)]="overlayValue">
-            </label>
-          </mat-form-field>
-        </li>
-        <li>
-          <span>show spinner</span>
-          <mat-slide-toggle [(ngModel)]="showSpinner"></mat-slide-toggle>
-        </li>
-        <li>
-          <span>show bar</span>
-          <mat-slide-toggle [(ngModel)]="showBar"></mat-slide-toggle>
-        </li>
-        <li>
-          <span>indeterminate</span>
-          <mat-slide-toggle [(ngModel)]="indeterminate"></mat-slide-toggle>
-        </li>
-        <li>
-          <span class="bottom">color</span>
-          <div class="square" [style.background-color]="color" (click)="showPicker = !showPicker;"></div>
-          <color-block class="picker" *ngIf="showPicker" [triangle]="'hide'" [color]="color" (onChangeComplete)="changeColor($event)"></color-block>
-        </li>
-        <li>
-          <span>bar Height</span>
-          <mat-form-field>
-            <label>
-              <input matInput class="input" [(ngModel)]="barHeight">
-            </label>
-          </mat-form-field>
-        </li>
-        <li>
-          <span>spinner diameter</span>
-          <mat-form-field>
-            <label>
-              <input matInput class="input" [(ngModel)]="spinnerDiameter">
-            </label>
-          </mat-form-field>
-        </li>
-        <li>
-          <span>initial value</span>
-          <mat-slider
-            class="slider"
-            [max]="100"
-            [min]="1"
-            [thumbLabel]="true"
-            [tickInterval]="0"
-            [(ngModel)]="initialValue">
-          </mat-slider>
-        </li>
-        <li>
-          <span>spinner speed</span>
-          <mat-slider
-            class="slider"
-            [max]="10"
-            [min]="1"
-            [thumbLabel]="true"
-            [tickInterval]="0"
-            [(ngModel)]="spinnerSpeed">
-          </mat-slider>
-        </li>
-      </ul>
-    </nav>
-  </aside>
-  <button mat-fab class="tab-button" aria-label="Settings" (click)="toggleMenu()">
-    <mat-icon color="primary">build</mat-icon>
-  </button>
-  <div class="full-height" style="position: relative;" fxFlex="70" fxFlex.lg="60" fxFlex.md="50" fxFlex.sm="100" fxFlex.xs="100">
-    <ngx-progress
-      [showSpinner]="showSpinner"
-      [color]="color"
-      [barHeight]="barHeight"
-      [initialValue]="initialValue"
-      [overlay]="overlay"
-      [overlayValue]="overlayValue"
-      [showBar]="showBar"
-      [indeterminate]="indeterminate"
-      [spinnerDiameter]="spinnerDiameter"
-      [spinnerSpeed]="spinnerSpeed"></ngx-progress>
-    <div class="full-height" fxLayout="column" fxLayoutAlign="center center">
-      <button mat-flat-button color="primary" style="margin-bottom: 1rem;" (click)="progress.start()"><span style="color: #ffffff;">Start</span></button>
-      <button mat-flat-button color="primary" style="margin-bottom: 1rem;" (click)="progress.end()"><span style="color: #ffffff;">Complete</span></button>
-      <button mat-flat-button color="accent" (click)="fakeRequest()"><span style="color: #ffffff;">Fake 3sec HTTP</span></button>
+<header>
+  <h1>ngx-progress</h1>
+  <p>A progress bar, a spinner and an overlay for what your page is waiting for, in Angular or in any page.</p>
+  <nav aria-label="Links">
+    <a href="https://github.com/kKen94/ngx-progress">
+      <img src="github-mark.png" width="20" height="20" alt="" />
+      GitHub
+    </a>
+    <a href="https://www.npmjs.com/package/@kken94/ngx-progress">npm</a>
+    <a href="element.html">The web component in a plain page</a>
+  </nav>
+</header>
+
+<main>
+  <section aria-labelledby="try">
+    <h2 id="try">Try it</h2>
+    <div class="actions">
+      <button type="button" class="main" (click)="loadUsers()">Load the users</button>
+      <button type="button" (click)="failToLoad()">Load, and fail</button>
+      <button type="button" (click)="progress.start()">Start</button>
+      <button type="button" (click)="progress.end()">End</button>
+      <button type="button" (click)="progress.reset()">Reset</button>
+      <button type="button" (click)="progress.terminate()">Terminate</button>
+      <label>
+        <input type="checkbox" [checked]="progress.isEnabled()" (change)="toggle()" />
+        Enabled
+      </label>
     </div>
-  </div>
-</div>
+
+    <div class="stage">
+      <ngx-progress
+        [color]="options().color"
+        [showSpinner]="options().showSpinner"
+        [showBar]="options().showBar"
+        [indeterminate]="options().indeterminate"
+        [barHeight]="options().barHeight"
+        [spinnerDiameter]="options().spinnerDiameter"
+        [initialValue]="options().initialValue"
+        [overlay]="options().overlay"
+        [overlayValue]="options().overlayValue"
+        [spinnerSpeed]="options().spinnerSpeed"
+        [label]="options().label"
+      />
+      <table>
+        <caption>
+          Users
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col">Name</th>
+            <th scope="col">City</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (user of users(); track user.name) {
+            <tr>
+              <td>{{ user.name }}</td>
+              <td>{{ user.city }}</td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="2">Nobody yet: load the users.</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <p class="state">
+      In progress: <strong>{{ progress.progressCount() }}</strong>, the bar is at
+      <strong>{{ progress.value().toFixed(0) }}%</strong>.
+    </p>
+    <p role="status">
+      @if (hasFailed()) {
+        The request has failed, and the bar has ended all the same.
+      }
+    </p>
+  </section>
+
+  <section aria-labelledby="options">
+    <h2 id="options">Options</h2>
+    <demo-options-form [(options)]="options" />
+  </section>
+
+  <section aria-labelledby="code">
+    <h2 id="code">Code</h2>
+    <demo-code-snippets [options]="options()" />
+  </section>
+</main>

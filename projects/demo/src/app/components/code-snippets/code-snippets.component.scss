@@ -1,0 +1,23 @@
+:host {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  gap: 1rem;
+}
+
+figure {
+  margin: 0;
+}
+
+figcaption {
+  margin-block-end: 0.25rem;
+  color: var(--mute);
+}
+
+pre {
+  margin: 0;
+  padding: 1rem;
+  border-radius: 0.5rem;
+  background: var(--card);
+  font-size: 0.875rem;
+  overflow-x: auto;
+}

@@ -1,0 +1,66 @@
+<form #form (input)="update(form)" (submit)="$event.preventDefault()">
+  <fieldset>
+    <legend>Overlay</legend>
+    <label>
+      <span>Show the overlay</span>
+      <input type="checkbox" name="overlay" [checked]="initial.overlay" />
+    </label>
+    <label>
+      <span>Opacity</span>
+      <span class="value">{{ options().overlayValue }}</span>
+      <input type="range" name="overlayValue" min="0" max="1" step="0.1" [value]="initial.overlayValue" />
+    </label>
+  </fieldset>
+
+  <fieldset>
+    <legend>Bar</legend>
+    <label>
+      <span>Show the bar</span>
+      <input type="checkbox" name="showBar" [checked]="initial.showBar" />
+    </label>
+    <label>
+      <span>Indeterminate</span>
+      <input type="checkbox" name="indeterminate" [checked]="initial.indeterminate" />
+    </label>
+    <label>
+      <span>Height</span>
+      <span class="value">{{ options().barHeight }}</span>
+      <input type="range" name="barHeight" min="1" max="20" value="2" />
+    </label>
+    <label>
+      <span>Initial value</span>
+      <span class="value">{{ options().initialValue }}</span>
+      <input type="range" name="initialValue" min="0" max="100" [value]="initial.initialValue" />
+    </label>
+  </fieldset>
+
+  <fieldset>
+    <legend>Spinner</legend>
+    <label>
+      <span>Show the spinner</span>
+      <input type="checkbox" name="showSpinner" [checked]="initial.showSpinner" />
+    </label>
+    <label>
+      <span>Diameter</span>
+      <span class="value">{{ options().spinnerDiameter }}</span>
+      <input type="range" name="spinnerDiameter" min="10" max="60" value="15" />
+    </label>
+    <label>
+      <span>Turns per second</span>
+      <span class="value">{{ options().spinnerSpeed }}</span>
+      <input type="range" name="spinnerSpeed" min="1" max="10" [value]="initial.spinnerSpeed" />
+    </label>
+  </fieldset>
+
+  <fieldset>
+    <legend>Color and name</legend>
+    <label>
+      <span>Color</span>
+      <input type="color" name="color" [value]="initial.color" />
+    </label>
+    <label>
+      <span>Name for screen readers</span>
+      <input type="text" name="label" [value]="initial.label" />
+    </label>
+  </fieldset>
+</form>

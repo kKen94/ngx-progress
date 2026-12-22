@@ -1,15 +1,10 @@
-import { enableProdMode } from '@angular/core';
-import { platformBrowserDynamic } from '@angular/platform-browser-dynamic';
+import { bootstrapApplication } from '@angular/platform-browser';
 
-import { AppModule } from './app/app.module';
-import { environment } from './environments/environment';
+import { AppComponent } from './app/app.component';
+import { appConfig } from './app/app.config';
 
-if (environment.production) {
-  enableProdMode();
-}
-
-platformBrowserDynamic()
-  .bootstrapModule(AppModule)
-  .catch(err => {
-    console.error(err);
-  });
+bootstrapApplication(AppComponent, appConfig).catch((error: unknown) => {
+  // The only place without Angular's error handler: the demo failed to start at all.
+  // eslint-disable-next-line no-console -- nothing else is running yet to report the failure
+  console.error(error);
+});

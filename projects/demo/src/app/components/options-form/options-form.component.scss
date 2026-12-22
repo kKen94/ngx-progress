@@ -1,0 +1,38 @@
+form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  gap: 1rem;
+}
+
+fieldset {
+  display: grid;
+  align-content: start;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0.5rem 1rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+}
+
+legend {
+  padding-inline: 0.25rem;
+  font-weight: 600;
+}
+
+label {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.5rem;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.value {
+  color: var(--mute);
+  font-variant-numeric: tabular-nums;
+}
+
+input[type='range'],
+input[type='text'] {
+  flex-basis: 100%;
+}

@@ -1,0 +1,28 @@
+:root {
+  color-scheme: light dark;
+}
+
+body {
+  max-inline-size: 40rem;
+  margin: 0 auto;
+  padding: 1.5rem 1rem;
+  background: Canvas;
+  color: CanvasText;
+  font:
+    1rem/1.5 system-ui,
+    sans-serif;
+}
+
+#area {
+  position: relative;
+  border: 1px solid GrayText;
+}
+
+#content {
+  padding: 1rem;
+}
+
+/* The overlay is white unless the page says otherwise: here it has the color of the page, in both themes. */
+ngx-progress::part(overlay) {
+  background: Canvas;
+}
