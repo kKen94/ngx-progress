@@ -1,0 +1,11 @@
+{
+  // The checks of the public types. tsc compiles them with the strict settings of the package, as an application with a
+  // strict project compiles against its types; nothing runs them. Each line under @ts-expect-error must fail to compile.
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "jsx": "react-jsx",
+    "noEmit": true,
+    "types": []
+  },
+  "include": ["./**/*.ts", "./**/*.tsx"]
+}

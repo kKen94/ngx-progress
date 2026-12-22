@@ -1,0 +1,11 @@
+{
+  // The unit tests and the suites of test/, as Vitest compiles them through the Angular plugin, with the sources they
+  // check.
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "outDir": "./out-tsc/spec"
+  },
+  "include": ["projects/**/*.ts", "test/**/*.ts", "vitest.config.mts"],
+  // The type tests are a project of their own: see test/types/tsconfig.json.
+  "exclude": ["test/types"]
+}
