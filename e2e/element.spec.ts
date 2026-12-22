@@ -16,16 +16,15 @@ async function boxOf(locator: Locator): Promise<{ left: number; right: number; t
   });
 }
 
-/** Reads the area inside the border of an element, which is what the overlay and the bar can fill. */
+/**
+ * Reads the area inside the border of an element, which is what the overlay and the bar can fill. The border is the same on
+ * every side. `clientWidth` and `clientHeight` are whole pixels, while the text of the area can make it end between two.
+ */
 async function insideOf(locator: Locator): Promise<{ left: number; top: number; width: number; height: number }> {
   return locator.evaluate(element => {
-    const { left, top } = element.getBoundingClientRect();
-    return {
-      left: left + element.clientLeft,
-      top: top + element.clientTop,
-      width: element.clientWidth,
-      height: element.clientHeight,
-    };
+    const { left, top, width, height } = element.getBoundingClientRect();
+    const { clientLeft: side, clientTop: edge } = element;
+    return { left: left + side, top: top + edge, width: width - 2 * side, height: height - 2 * edge };
   });
 }
 
