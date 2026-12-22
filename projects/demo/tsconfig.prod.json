@@ -1,0 +1,11 @@
+{
+  // The demo that is published, with the package as `npm run build` makes it: the end-to-end tests run on this one, so
+  // they check what an application installs.
+  "extends": "./tsconfig.app.json",
+  "compilerOptions": {
+    "paths": {
+      "@kken94/ngx-progress": ["../../dist/lib"],
+      "@kken94/ngx-progress/element": ["../../dist/lib/element"]
+    }
+  }
+}

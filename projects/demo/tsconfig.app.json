@@ -1,19 +1,12 @@
 {
+  // The demo with the sources of the package, for the development server and the type check.
   "extends": "../../tsconfig.json",
   "compilerOptions": {
-    "outDir": "../../out-tsc/app",
+    // The sources of the package are outside the folder of the demo.
+    "rootDir": "../..",
+    "outDir": "../../out-tsc/demo",
     "types": []
   },
-  "files": [
-    "src/main.ts",
-    "src/polyfills.ts"
-  ],
-  "include": [
-    "src/**/*.d.ts"
-  ],
-  "exclude": [
-    "src/test.ts",
-    "src/**/*.spec.ts"
-  ]
-
+  "include": ["src/**/*.ts"],
+  "exclude": ["**/__tests__/**"]
 }

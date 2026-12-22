@@ -1,26 +1,17 @@
 {
+  // The build of the package: only the code that ships, without the types of Node.js, so that a call to one of its APIs
+  // does not compile.
   "extends": "../../tsconfig.json",
   "compilerOptions": {
     "outDir": "../../out-tsc/lib",
-    "declarationMap": true,
-    "target": "es2015",
     "declaration": true,
-    "inlineSources": true,
-    "types": [],
-    "lib": [
-      "dom",
-      "es2018"
-    ]
+    "declarationMap": false,
+    "types": []
   },
   "angularCompilerOptions": {
-    "skipTemplateCodegen": true,
-    "strictMetadataEmit": true,
-    "fullTemplateTypeCheck": true,
-    "strictInjectionParameters": true,
-    "enableResourceInlining": true
+    // The form that the compiler of an application completes: the one Angular asks of a library published on npm.
+    "compilationMode": "partial"
   },
-  "exclude": [
-    "src/test.ts",
-    "**/*.spec.ts"
-  ]
+  "include": ["src/**/*.ts", "element/src/**/*.ts"],
+  "exclude": ["**/__tests__/**"]
 }

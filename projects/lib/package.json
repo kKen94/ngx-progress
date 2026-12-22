@@ -1,45 +1,61 @@
 {
   "name": "@kken94/ngx-progress",
-  "version": "2.3.1",
-  "description": "The most powerful and customizable progress bar for Angular ✨",
+  "version": "3.0.0",
+  "type": "module",
+  "description": "A progress bar, a spinner and an overlay for the requests in progress: a library for Angular and a web component without dependencies",
+  "author": "Nicola Taddei (https://github.com/kKen94)",
   "license": "MIT",
-  "homepage": "https://kken94.github.io/ngx-progress/",
   "repository": {
     "type": "git",
-    "url": "https://github.com/kKen94/ngx-progress.git"
+    "url": "git+https://github.com/kKen94/ngx-progress.git",
+    "directory": "projects/lib"
   },
+  "homepage": "https://kken94.github.io/ngx-progress/",
   "bugs": {
-    "url": "https://github.com/kKen94/ngx-progress/issues",
-    "email": "nicola.taddei.94@gmail.com"
+    "url": "https://github.com/kKen94/ngx-progress/issues"
   },
-  "author": {
-    "name": "Nicola Taddei",
-    "email": "nicola.taddei.94@gmail.com",
-    "url": "nicolataddei.com"
+  "publishConfig": {
+    "access": "public"
   },
-  "private": false,
   "keywords": [
     "angular",
-    "ng2",
-    "ng4",
-    "ng5",
-    "ng6",
-    "ng7",
-    "ng8",
-    "ng9",
     "ngx",
-    "typescript",
-    "library",
+    "web-component",
+    "custom-element",
+    "progress-bar",
+    "loading-bar",
     "loader",
-    "progressbar",
     "spinner",
-    "interceptor"
+    "overlay",
+    "http-interceptor",
+    "typescript"
+  ],
+  "exports": {
+    ".": "./src/index.ts",
+    "./element": {
+      "types": "./types/kken94-ngx-progress-element.d.ts",
+      "default": "./fesm2022/kken94-ngx-progress-element.mjs"
+    },
+    "./custom-elements.json": "./custom-elements.json"
+  },
+  "customElements": "./custom-elements.json",
+  "sideEffects": [
+    "./fesm2022/kken94-ngx-progress-element.mjs"
   ],
   "peerDependencies": {
-    "@angular/core": "~13.1.0",
-    "rxjs": "~7.4.0"
+    "@angular/common": "^22.1.1",
+    "@angular/core": "^22.1.1",
+    "rxjs": "^7.5.5"
   },
-  "dependencies": {
-    "tslib": "^2.0.0"
+  "peerDependenciesMeta": {
+    "@angular/common": {
+      "optional": true
+    },
+    "@angular/core": {
+      "optional": true
+    },
+    "rxjs": {
+      "optional": true
+    }
   }
 }

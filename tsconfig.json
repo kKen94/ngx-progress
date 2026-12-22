@@ -1,39 +1,44 @@
 {
+  // The base of every TypeScript file of the repository: the package, its demo, the tests and the configuration files.
+  // The package is built with projects/lib/tsconfig.lib.json and the demo with projects/demo/tsconfig.app.json, which
+  // extend this one.
   "compileOnSave": false,
   "compilerOptions": {
-    "allowSyntheticDefaultImports": true,
-    "baseUrl": "./",
-    "outDir": "./dist/out-tsc",
-    "forceConsistentCasingInFileNames": true,
+    // The browsers that Angular 22 supports, which are also those of the web component, have ES2022.
+    "target": "ES2022",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "module": "preserve",
+    "types": ["node"],
     "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "noPropertyAccessFromIndexSignature": true,
+    "noImplicitOverride": true,
     "noImplicitReturns": true,
     "noFallthroughCasesInSwitch": true,
-    "sourceMap": true,
-    "declaration": false,
-    "downlevelIteration": true,
-    "experimentalDecorators": true,
-    "module": "esnext",
-    "moduleResolution": "node",
+    "verbatimModuleSyntax": true,
+    "isolatedModules": true,
+    "erasableSyntaxOnly": true,
+    // The type of a style sheet that a module imports is in the file next to it: `name.d.css.ts` for `name.css`.
+    "allowArbitraryExtensions": true,
     "importHelpers": true,
-    "target": "es2015",
-    "typeRoots": [
-      "node_modules/@types"
-    ],
-    "lib": [
-      "es2018",
-      "dom"
-    ],
+    "skipLibCheck": true,
+    // The demo and the tests import the package by its name, and get its sources: neither needs a build first.
     "paths": {
-      "lib": [
-        "dist/lib"
-      ],
-      "lib/*": [
-        "dist/lib/*"
-      ]
+      "@kken94/ngx-progress": ["./projects/lib/src/index.ts"],
+      "@kken94/ngx-progress/element": ["./projects/lib/element/src/index.ts"]
     }
   },
   "angularCompilerOptions": {
-    "fullTemplateTypeCheck": true,
-    "strictInjectionParameters": true
-  }
+    "enableI18nLegacyMessageIdFormat": false,
+    "extendedDiagnostics": {
+      "checks": {
+        "interpolatedSignalNotInvoked": "error"
+      }
+    },
+    "strictInjectionParameters": true,
+    "strictInputAccessModifiers": true,
+    "strictTemplates": true,
+    "typeCheckHostBindings": true
+  },
+  "exclude": ["node_modules", "dist", "docs", "coverage", ".angular", "playwright-report", "test-results"]
 }
