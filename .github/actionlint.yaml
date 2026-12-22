@@ -1,0 +1,9 @@
+self-hosted-runner:
+  # A label of GitHub-hosted runners that is newer than actionlint 1.7.12: this list is the only way to declare it.
+  labels:
+    - ubuntu-26.04
+paths:
+  .github/workflows/continuous-deployment-workflow.yml:
+    ignore:
+      # cache-mode is a top-level key that is newer than actionlint 1.7.12.
+      - 'unexpected key "cache-mode" for "workflow" section'

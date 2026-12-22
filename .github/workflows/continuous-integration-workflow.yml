@@ -1,0 +1,277 @@
+name: CI
+
+# The checks of `npm run verify`, the end-to-end tests on the production build of the demo, and a clean install of the
+# package. On master, once all of them have passed, the demo goes to GitHub Pages, and the smoke tests run there.
+on:
+  push:
+    branches: [develop, master]
+  pull_request:
+  schedule:
+    # Every Monday, so that a new advisory against the lowest version of a peer dependency, or a new release of Angular or
+    # of TypeScript that breaks the package, fails a job even in a week without changes. GitHub turns a schedule off after
+    # 60 days without activity in the repository.
+    - cron: '23 4 * * 1'
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  # A newer push makes the older run useless, but on master, where every run finishes, its deploy included.
+  cancel-in-progress: ${{ github.ref != 'refs/heads/master' }}
+
+jobs:
+  checks:
+    name: Linters
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+      - run: npm ci --ignore-scripts
+      - run: npm run prettier:check
+      - run: npm run lint:check
+      - run: npm run lint:secrets
+      - run: npm run knip
+      - run: npm run check:actions
+      - run: npm run check:changelog
+      - run: npm run typecheck
+      - run: npm run docs
+
+  audit:
+    name: Dependency audit
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+      - run: npm ci --ignore-scripts
+      - run: npm audit signatures
+      # The package installs no dependency, so an advisory here is about the tools: it is listed, and fails nothing.
+      - name: npm audit (report only)
+        run: npm audit || true
+
+  tests:
+    name: Tests
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+      - run: npm ci --ignore-scripts
+      - run: npm test
+
+  build:
+    name: Build
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+      - run: npm ci --ignore-scripts
+      - run: npm run build
+      - run: npm run check:package
+      - run: npm run build:demo
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dist
+          path: dist
+          if-no-files-found: error
+          retention-days: 7
+
+  e2e:
+    name: End-to-end tests
+    needs: build
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+      - run: npm ci --ignore-scripts
+      # The build that the checks of the package passed, not a new one.
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: dist
+          path: dist
+      - run: npx --no -- playwright install --with-deps
+      - run: npm run e2e
+      - if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: playwright-report
+          path: playwright-report
+          retention-days: 7
+
+  consumer:
+    # A new project installs the packed package without any flag, as an application does, with the versions of this
+    # repository and with the lowest ones that the package admits. The examples of the documents compile there, and a page
+    # renders with the bar.
+    name: Clean install (${{ matrix.versions }} versions)
+    needs: build
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        versions: [current, lowest]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+      - run: npm ci --ignore-scripts
+      # The build that the checks of the package passed, not a new one.
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: dist
+          path: dist
+      - name: Install the package in a new project
+        env:
+          VERSIONS: ${{ matrix.versions }}
+        run: |
+          flags=()
+          if [ "$VERSIONS" = lowest ]; then flags=(--lowest); fi
+          node scripts/create-consumer.mjs "$RUNNER_TEMP/consumer" "${flags[@]}"
+      - run: npm test
+        working-directory: ${{ runner.temp }}/consumer
+      # An advisory of moderate severity or more against a peer dependency fails the job, so that its lowest version stays
+      # at a release without a known advisory.
+      - run: npm audit --omit=dev --audit-level=moderate
+        working-directory: ${{ runner.temp }}/consumer
+      - name: Compile the types of the web component with TypeScript 4.5, 5.0, 6.0 and 7
+        if: matrix.versions == 'current'
+        working-directory: ${{ runner.temp }}/consumer
+        run: | # zizmor: ignore[adhoc-packages] the supported versions of TypeScript, installed on purpose
+          npx --yes --package typescript@4.5 -- tsc -p tsconfig.element.json --moduleResolution node
+          for version in 5.0 6.0 7; do
+            npx --yes --package "typescript@$version" -- tsc -p tsconfig.element.json --moduleResolution bundler
+          done
+
+  actions-lint:
+    name: GitHub Actions lint
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    env:
+      ACTIONLINT_VERSION: 1.7.12
+      ACTIONLINT_SHA256: 8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8
+      ZIZMOR_VERSION: 1.33.1
+      ZIZMOR_SHA256: 3e6a301c7a820a2501915f5a9de8c0486da82bdec7965f068477538a98743d43
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # The release archives of the two tools, at the versions above, checked against their SHA-256 before use.
+      - name: Install actionlint and zizmor
+        run: |
+          mkdir -p "$RUNNER_TEMP/bin"
+          curl -fsSL --proto '=https' --tlsv1.2 -o "$RUNNER_TEMP/actionlint.tar.gz" \
+            "https://github.com/rhysd/actionlint/releases/download/v$ACTIONLINT_VERSION/actionlint_${ACTIONLINT_VERSION}_linux_amd64.tar.gz"
+          echo "$ACTIONLINT_SHA256  $RUNNER_TEMP/actionlint.tar.gz" | sha256sum --check --strict
+          tar -xzf "$RUNNER_TEMP/actionlint.tar.gz" -C "$RUNNER_TEMP/bin" actionlint
+          curl -fsSL --proto '=https' --tlsv1.2 -o "$RUNNER_TEMP/zizmor.tar.gz" \
+            "https://github.com/zizmorcore/zizmor/releases/download/v$ZIZMOR_VERSION/zizmor-x86_64-unknown-linux-gnu.tar.gz"
+          echo "$ZIZMOR_SHA256  $RUNNER_TEMP/zizmor.tar.gz" | sha256sum --check --strict
+          tar -xzf "$RUNNER_TEMP/zizmor.tar.gz" -C "$RUNNER_TEMP/bin" zizmor
+      # actionlint also runs shellcheck, which the runner image has, on every run block.
+      - name: actionlint
+        run: |
+          "$RUNNER_TEMP/bin/actionlint"
+      - name: zizmor
+        env:
+          # Online audits: impostor commits, known vulnerable actions and version comments that do not match.
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          "$RUNNER_TEMP/bin/zizmor" --format=github .
+
+  pages:
+    name: Prepare the demo for GitHub Pages
+    needs: [checks, audit, tests, build, e2e, consumer, actions-lint]
+    if: github.ref == 'refs/heads/master' && github.event_name == 'push'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: dist
+          path: dist
+      - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: dist/demo/browser
+
+  # A job of its own: right after the upload, in the same job, the list of artifacts that deploy-pages reads may not have
+  # the new one yet.
+  deploy:
+    name: Deploy the demo to GitHub Pages
+    needs: pages
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    outputs:
+      page_url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+
+  smoke:
+    name: Smoke tests on the published demo
+    needs: deploy
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+      - run: npm ci --ignore-scripts
+      - run: npx --no -- playwright install --with-deps chromium webkit
+      - run: npm run e2e:smoke -- --project=chromium --project=iphone
+        env:
+          BASE_URL: ${{ needs.deploy.outputs.page_url }}

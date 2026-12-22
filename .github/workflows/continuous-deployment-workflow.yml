@@ -1,0 +1,214 @@
+name: CD
+
+# A tag v<version> on master, signed with an SSH signing key of the GitHub account that owns the repository, publishes
+# that version on npm, with provenance, and then its GitHub release: CONTRIBUTING.md, Releasing, has the steps.
+on:
+  push:
+    tags: ['v*']
+
+permissions: {}
+
+# The release never restores or saves a cache of GitHub Actions, which other runs could have filled.
+cache-mode: none
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build and check
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    outputs:
+      dist-tag: ${{ steps.meta.outputs.dist-tag }}
+      name: ${{ steps.meta.outputs.name }}
+      node: ${{ steps.meta.outputs.node }}
+      tarball: ${{ steps.pack.outputs.tarball }}
+      version: ${{ steps.meta.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The whole history, so that the check below finds the tagged commit on master.
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check the signature of the tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OWNER: ${{ github.repository_owner }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          # The tag object as GitHub holds it: the checkout may have written the tag as a lightweight one.
+          git fetch --no-tags --force origin "refs/tags/$TAG:refs/tags/$TAG"
+          if [ "$(git cat-file -t "refs/tags/$TAG")" != tag ] ||
+            [ "$(git rev-parse "refs/tags/$TAG^{commit}")" != "$GITHUB_SHA" ]; then
+            echo "::error::$TAG is not an annotated tag of the commit $GITHUB_SHA: create it with git tag -s."
+            exit 1
+          fi
+          # The keys that the GitHub account of the owner lists for signing, which a token limited to the repository
+          # cannot change.
+          gh api --paginate "users/$OWNER/ssh_signing_keys" --jq '.[].key' > "$RUNNER_TEMP/signing-keys"
+          signers="$RUNNER_TEMP/allowed_signers"
+          sed "s/^/$OWNER namespaces=\"git\" /" "$RUNNER_TEMP/signing-keys" > "$signers"
+          if [ ! -s "$signers" ]; then
+            echo "::error::The GitHub account $OWNER lists no SSH signing key."
+            exit 1
+          fi
+          if ! git -c gpg.ssh.allowedSignersFile="$signers" verify-tag "$TAG"; then
+            echo "::error::$TAG has no valid signature from an SSH signing key of the GitHub account $OWNER."
+            exit 1
+          fi
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - id: meta
+        name: Check the tag, the branch and the changelog
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          version="$(node -p 'require("./projects/lib/package.json").version')"
+          if [ "$TAG" != "v$version" ]; then
+            echo "::error::The tag $TAG does not match the version $version of projects/lib/package.json."
+            exit 1
+          fi
+          if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/master; then
+            echo "::error::The tag $TAG is not on master, the release branch."
+            exit 1
+          fi
+          # A version holds digits, letters, dots, hyphens and plus signs: the dots and plus signs become literal.
+          escaped="$(printf '%s' "$version" | sed 's/[.+]/\\&/g')"
+          if ! grep -Eq "^## \[$escaped\].* - [0-9]{4}-[0-9]{2}-[0-9]{2}\$" CHANGELOG.md; then
+            echo "::error::CHANGELOG.md has no heading for $version that ends with its release date, such as - 2026-12-17."
+            exit 1
+          fi
+          case "$version" in *-*) dist_tag=next ;; *) dist_tag=latest ;; esac
+          {
+            echo "name=$(node -p 'require("./projects/lib/package.json").name')"
+            echo "version=$version"
+            echo "dist-tag=$dist_tag"
+            echo "node=$(node -p process.versions.node)"
+          } >> "$GITHUB_OUTPUT"
+      - run: npm ci --ignore-scripts
+      - run: npm audit signatures
+      - run: npm run verify
+      - id: pack
+        name: Pack, and write the release notes and the checksum
+        env:
+          VERSION: ${{ steps.meta.outputs.version }}
+        run: |
+          out="$RUNNER_TEMP/release"
+          mkdir -p "$out"
+          # The script that the package checks of verify pack with.
+          tarball="$(node scripts/pack.mjs "$out")"
+          # The section of this version, up to the next heading of a version, and the link definitions at the end
+          # of the file, which its links may use.
+          {
+            awk -v version="$VERSION" '
+              /^## / && index($0, "[" version "]") { found = 1; next }
+              found && /^## / { exit }
+              found { print }
+            ' CHANGELOG.md
+            echo
+            grep -E '^\[[^]]+\]: ' CHANGELOG.md || true
+          } > "$out/notes.md"
+          (cd "$out" && sha256sum -- "$tarball" > SHA256SUMS)
+          echo "tarball=$tarball" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release
+          path: ${{ runner.temp }}/release
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    name: Publish on npm
+    needs: build
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    # The environment the trusted publisher of the package names: only a tag v* may deploy to it.
+    environment: npm
+    permissions:
+      contents: read
+      # npm trusted publishing: the job proves its identity to npm with an OIDC token, and npm signs the provenance.
+      id-token: write
+    steps:
+      # No checkout and no install: this job runs no code of the repository and no dependency.
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release
+          path: release
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          # The Node.js of the build job, the one .nvmrc names.
+          node-version: ${{ needs.build.outputs.node }}
+          package-manager-cache: false
+      - name: Check the versions of npm and Node.js
+        run: |
+          node -e '
+            const atLeast = (version, minimum) => {
+              const a = version.split(".").map(Number);
+              const b = minimum.split(".").map(Number);
+              for (let i = 0; i < 3; i++) if (a[i] !== b[i]) return a[i] > b[i];
+              return true;
+            };
+            const npm = process.argv[1];
+            if (!atLeast(npm, "11.5.1")) {
+              console.error("::error::npm " + npm + " is older than 11.5.1, which trusted publishing needs.");
+              process.exit(1);
+            }
+            if (!atLeast(process.versions.node, "22.14.0")) {
+              console.error("::error::Node.js " + process.versions.node + " is older than 22.14.0, which trusted publishing needs.");
+              process.exit(1);
+            }
+          ' "$(npm --version)"
+      - name: Check the files
+        working-directory: release
+        run: sha256sum --check --strict SHA256SUMS
+      - name: Publish the version on npm
+        working-directory: release
+        env:
+          NAME: ${{ needs.build.outputs.name }}
+          VERSION: ${{ needs.build.outputs.version }}
+          TARBALL: ${{ needs.build.outputs.tarball }}
+          DIST_TAG: ${{ needs.build.outputs.dist-tag }}
+        run: |
+          # A re-run of this job after npm received the version finds it there, and goes on if it is this tarball.
+          published="$(npm view "$NAME@$VERSION" dist.shasum 2>/dev/null || true)"
+          if [ -n "$published" ]; then
+            if [ "$published" != "$(sha1sum -- "$TARBALL" | cut -d ' ' -f 1)" ]; then
+              echo "::error::npm already has $NAME@$VERSION, with another tarball."
+              exit 1
+            fi
+            echo "npm already has $NAME@$VERSION, with this tarball."
+            exit 0
+          fi
+          npm publish "./$TARBALL" --provenance --access public --tag "$DIST_TAG"
+
+  release:
+    name: Publish the GitHub release
+    needs: [build, publish]
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release
+          path: release
+      - name: Publish the release with the tarball and its checksum
+        working-directory: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+          DIST_TAG: ${{ needs.build.outputs.dist-tag }}
+          TARBALL: ${{ needs.build.outputs.tarball }}
+        run: |
+          prerelease=()
+          if [ "$DIST_TAG" = next ]; then prerelease=(--prerelease); fi
+          gh release create "$TAG" --verify-tag --title "$TAG" --notes-file notes.md "${prerelease[@]}" \
+            "$TARBALL" SHA256SUMS
