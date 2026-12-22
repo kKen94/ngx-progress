@@ -13,7 +13,7 @@ The notable changes of each release, in the format of [Keep a Changelog][keep-a-
 
 ## [Unreleased]
 
-## [3.0.0][v3.0.0] - 2026-12-22
+## [3.0.0][v3.0.0] - 2026-12-23
 
 Written anew for Angular 22, and for the pages without Angular: the same tag is now a web component too, of 3 to 4 kB
 and without dependencies. The bars no longer get stuck after a request that fails or that is cancelled. The [migration
