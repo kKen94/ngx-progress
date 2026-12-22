@@ -1,0 +1,24 @@
+{
+  // Type-checks the scripts and the configuration files, in JavaScript, with the types of their JSDoc comments. They run
+  // on Node.js 22 and later, as the tools of the project do.
+  "extends": "@tsconfig/node22/tsconfig.json",
+  "compilerOptions": {
+    // create-manifest.mjs imports the constants of the web component, in TypeScript: they name the types of a page, and
+    // import those of the models as the rest of the package does, without an extension.
+    "lib": ["ES2024", "DOM", "DOM.Iterable"],
+    "module": "preserve",
+    "moduleResolution": "bundler",
+    "allowJs": true,
+    "checkJs": true,
+    "noEmit": true,
+    "noUncheckedIndexedAccess": true,
+    "noImplicitOverride": true,
+    "noImplicitReturns": true,
+    "noFallthroughCasesInSwitch": true,
+    // Node.js runs TypeScript files as they are: a script may import the constants of the package by their file.
+    "allowImportingTsExtensions": true,
+    // As in the base: the web component imports its style sheet.
+    "allowArbitraryExtensions": true
+  },
+  "include": ["./**/*.mjs", "../*.mjs", "../*.js"]
+}
